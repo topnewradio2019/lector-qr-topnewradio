@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top New Radio - Control QR</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+body {
+ background: #101818;
+ color: #eed39b;
+ font-family: Arial, sans-serif;
+ text-align: center;
+ padding: 15px;
+}
+button {
+ background: #007f78;
+ color: white;
+ padding: 18px;
+ border: none;
+ border-radius: 10px;
+ font-size: 18px;
+ margin: 10px;
+}
+#reader {
+ width: 100%;
+ max-width: 450px;
+ margin: auto;
+}
+</style>
+</head>
+<body>
+
+<h1>TOP NEW RADIO</h1>
+<h2>FIESTA RETRO 80 - 90 - 2000</h2>
+<h3>CONTROL DE ACCESO</h3>
+
+<button onclick="abrir()">ABRIR CAMARA</button>
+
+<div id="reader"></div>
+<h2 id="resultado"></h2>
+
+<script>
+let lector;
+let activo = false;
+
+async function abrir() {
+ if (activo) return;
+ const r = document.getElementById("resultado");
+ r.textContent = "Abriendo camara...";
+ try {
+  if (!lector) lector = new Html5Qrcode("reader");
+  activo = true;
+  await lector.start(
+   {facingMode: "environment"},
+   {fps: 10, qrbox: 220},
+   async function(codigo) {
+    if (!activo) return;
+    activo = false;
+    r.style.color = "#00ff88";
+    r.textContent = "QR LEIDO: " + codigo;
+    await lector.stop();
+   },
+   function() {}
+  );
+  if (activo) r.textContent = "Escanea la entrada";
+ } catch(e) {
+  activo = false;
+  r.style.color = "orange";
+  r.textContent = "Error de camara: " + e;
+ }
+}
+</script>
+
+</body>
+</html>
