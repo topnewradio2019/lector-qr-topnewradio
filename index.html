@@ -41,35 +41,63 @@ button {
 <div id="reader"></div>
 <h2 id="resultado"></h2>
 
+<button id="validar" style="display:none"
+ onclick="validarEntrada()">
+ VALIDAR ENTRADA
+</button>
+
 <script>
 let lector;
 let activo = false;
+let codigoLeido = "";
+
+const servidor = "https://script.google.com/macros/s/AKfycbyxje8q_wsXsxHhduI19gqKae_FC7Izmz8Dg57viH1Esr-k05pZ4RrlAE9_1b3rS5CwGw/exec";
 
 async function abrir() {
  if (activo) return;
+
  const r = document.getElementById("resultado");
+ document.getElementById("validar").style.display = "none";
+ codigoLeido = "";
+ r.style.color = "#eed39b";
  r.textContent = "Abriendo camara...";
+
  try {
   if (!lector) lector = new Html5Qrcode("reader");
   activo = true;
+
   await lector.start(
    {facingMode: "environment"},
    {fps: 10, qrbox: 220},
    async function(codigo) {
     if (!activo) return;
     activo = false;
+    codigoLeido = codigo;
     r.style.color = "#00ff88";
     r.textContent = "QR LEIDO: " + codigo;
-    await lector.stop();
+
+    try {
+     await lector.stop();
+    } catch(e) {}
+
+    document.getElementById("validar").style.display = "inline-block";
    },
    function() {}
   );
+
   if (activo) r.textContent = "Escanea la entrada";
+
  } catch(e) {
   activo = false;
   r.style.color = "orange";
   r.textContent = "Error de camara: " + e;
  }
+}
+
+function validarEntrada() {
+ if (!codigoLeido) return;
+ window.location.href = servidor +
+ "?codigo=" + encodeURIComponent(codigoLeido);
 }
 </script>
 
